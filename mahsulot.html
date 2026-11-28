@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+
+    <title>Tanlov - Fiyu Mebel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root { --bg-light: #ffffff; --bg-dark: #0a0a0c; --text-dark: #000000; --text-light: #ffffff; --accent: #ff2a5f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-dark); color: var(--text-light); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+        header { position: fixed; top: 0; width: 100%; padding: max(28px, env(safe-area-inset-top)) 5% 28px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; color: #fff; cursor: pointer; }
+        .back-btn { display: inline-block; padding: 12px 28px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); border-radius: 50px; text-decoration: none; font-weight: 600; transition: all 0.3s; }
+        .back-btn:hover { background: #fff; color: #000; }
+
+        /* =========================================================
+           FAQAT KOMPYUTER (DESKTOP) UCHUN DIZAYN
+           Telefon ekranida bular CSS orqali avtomat yashiriladi
+        ========================================================= */
+        
+        .desktop-accordion { display: flex; width: 100vw; height: 100vh; overflow: hidden; background: #000; }
+        .acc-item { flex: 1; position: relative; overflow: hidden; transition: flex 0.7s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer; border-right: 1px solid rgba(255,255,255,0.1); }
+        .acc-item:last-child { border-right: none; }
+        .acc-item img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: filter 0.7s ease; filter: blur(5px) brightness(0.4); }
+        .acc-item:hover { flex: 7; }
+        .acc-item:hover img { filter: blur(0px) brightness(0.9); }
+        .acc-content { position: absolute; top: 50%; left: 5%; transform: translateY(-50%); width: 80%; max-width: 500px; color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease; transition-delay: 0s; transform: translateY(-30px); }
+        .acc-item:hover .acc-content { opacity: 1; pointer-events: auto; transform: translateY(-50%); transition-delay: 0.3s; }
+        .acc-title { font-size: clamp(2rem, 4vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 15px; }
+        .acc-price { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-bottom: 15px; }
+        .acc-desc { font-size: 1rem; line-height: 1.5; color: #ddd; margin-bottom: 25px; }
+        .btn-learn { padding: 12px 30px; background: rgba(255,255,255,0.1); border: 1px solid #fff; border-radius: 50px; color: #fff; font-weight: 600; cursor: pointer; backdrop-filter: blur(5px); transition: 0.3s; -webkit-appearance: none; }
+        .btn-learn:hover { background: #fff; color: #000; }
+
+        .desktop-vm { position: relative; background: #050505; min-height: 100vh; display: flex; }
+        .vm-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; pointer-events: none; z-index: 1; }
+        .vm-grid-col { flex: 1; border-right: 1px solid rgba(255,255,255,0.03); }
+        .vm-grid-col:first-child { border-left: 1px solid rgba(255,255,255,0.03); }
+        .vm-target-line { position: sticky; top: 50vh; width: 100%; height: 1px; background: rgba(255,255,255,0.2); z-index: 10; pointer-events: none; }
+        .vm-image-follower { position: absolute; left: 5%; top: 0; width: 40%; max-width: 500px; aspect-ratio: 4/3; background: #111; box-shadow: 0 20px 60px rgba(0,0,0,0.7); z-index: 5; pointer-events: none; will-change: transform; border: 1px solid rgba(255,255,255,0.1); }
+        .vm-image-follower img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.15s ease-in-out; background-color: #050505; }
+        .vm-center { width: 100%; padding: 50vh 0; display: flex; flex-direction: column; align-items: center; z-index: 2; position: relative; }
+        .vm-item { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; color: rgba(255,255,255,0.15); text-transform: uppercase; padding: 15px 0; margin-bottom: 25px; cursor: pointer; transition: color 0.3s ease; line-height: 1.1; letter-spacing: 2px; text-align: center; }
+        .vm-item.active, .vm-item:hover { color: #ffffff; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+
+        footer { background: #050505; color: #fff; padding: max(60px, env(safe-area-inset-bottom)) 5% 60px; text-align: center; border-top: 1px solid #111; }
+
+        /* Asosiy (Kompyuter) holatida telefon versiyasini yashiramiz */
+        .mobile-showcase, .mobile-catalog { display: none; }
+
+        /* =========================================================
+           FAQAT TELEFON (MOBIL) UCHUN DIZAYN
+           Telefon ekranida (768px dan kichik) ishga tushadi
+        ========================================================= */
+        
+        @media (max-width: 768px) {
+            header { padding: max(15px, env(safe-area-inset-top)) 5% 15px; background: rgba(0,0,0,0.8); }
+            .logo { font-size: 1.4rem; }
+            .back-btn { padding: 10px 20px; font-size: 0.85rem; border: none; background: rgba(255,255,255,0.1); }
+            
+            /* Kompyuterga tegishli qismlarni butunlay o'chiramiz */
+            .desktop-accordion, .desktop-vm { display: none; }
+
+            /* Telefon versiyasini yoqamiz */
+            .mobile-showcase { display: block; width: 100%; background: #000; }
+
+            .m-showcase-item { position: relative; width: 100%; height: 100vh; height: -webkit-fill-available; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+            .m-showcase-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+            .m-showcase-overlay { position: absolute; bottom: 0; left: 0; width: 100%; height: 70%; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 100%); z-index: 2; }
+            .m-showcase-content { position: relative; z-index: 3; padding: 0 8% 15vh 8%; will-change: transform, opacity; }
+            .m-title { font-size: 2.8rem; font-weight: 900; line-height: 1.1; margin-bottom: 5px; color: #fff; }
+            .m-price { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-bottom: 25px; }
+            .m-btn { width: 100%; padding: 16px 0; background: #fff; color: #000; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; text-align: center; box-shadow: 0 10px 25px rgba(255,255,255,0.2); transition: transform 0.2s; -webkit-appearance: none; }
+            .m-btn:active { transform: scale(0.95); }
+
+            .mobile-catalog { display: block; background: #0a0a0c; padding: 60px 5%; }
+            .m-catalog-header { font-size: 2.2rem; font-weight: 800; text-align: center; margin-bottom: 40px; color: #fff; }
+            .m-card { position: relative; width: 100%; height: 280px; border-radius: 20px; overflow: hidden; margin-bottom: 25px; will-change: transform, opacity; }
+            .m-card img { width: 100%; height: 100%; object-fit: cover; }
+            .m-card-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 100%); display: flex; align-items: flex-end; justify-content: flex-start; padding: 30px 25px; }
+            .m-card h3 { font-size: 1.8rem; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Fiyu Mebel</div>
+        <a href="index.html" class="back-btn">Ortga qaytish</a>
+    </header>
+
+    <!-- =========================================================
+       KOMPYUTER (DESKTOP) UCHUN ASOSIY QISMLAR
+    ========================================================= -->
+    <section class="desktop-accordion">
+        <div class="acc-item">
+            <img src="Style_classic.jpg" alt="Klassika">
+            <div class="acc-content"><h2 class="acc-title">Klassika</h2><p class="acc-price">Premium Yog'och</p><p class="acc-desc">Asrlar osha o'z qiymatini yo'qotmaydigan nafis dizayn.</p><button class="btn-learn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Klassika&rasm=Style_classic.jpg'">Tanlash</button></div>
+        </div>
+        <div class="acc-item">
+            <img src="Style_modern.jpg" alt="Modern">
+            <div class="acc-content"><h2 class="acc-title">Modern</h2><p class="acc-price">Aqlli Tizim</p><button class="btn-learn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Modern&rasm=Style_modern.jpg'">Tanlash</button></div>
+        </div>
+        <div class="acc-item">
+            <img src="Style_neoclassic.jpg" alt="Neoklassika">
+            <div class="acc-content"><h2 class="acc-title">Neoklassika</h2><p class="acc-price">Zarif va Soddalik</p><button class="btn-learn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Neoklassika&rasm=Style_neoclassic.jpg'">Tanlash</button></div>
+        </div>
+        <div class="acc-item">
+            <img src="Style_loft.jpg" alt="Loft">
+            <div class="acc-content"><h2 class="acc-title">Loft Dizayn</h2><p class="acc-price">Sanoat Estetikasi</p><button class="btn-learn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Loft&rasm=Style_loft.jpg'">Tanlash</button></div>
+        </div>
+    </section>
+
+    <section class="desktop-vm">
+        <div class="vm-grid"><div class="vm-grid-col"></div><div class="vm-grid-col"></div><div class="vm-grid-col"></div><div class="vm-grid-col"></div></div>
+        <div class="vm-target-line"></div>
+        <div class="vm-image-follower" id="follower"><img src="Living_room.jpg" id="vm-img" alt="Mebel"></div>
+
+        <div class="vm-center">
+            <div class="vm-item" data-img="Living_room.jpg" onclick="window.location.href='buyurtma.html?tur=Mehmonxona&stil=Zamonaviy&rasm=Living_room.jpg'">Mehmonxona</div>
+            <div class="vm-item" data-img="Kids_room.jpg" onclick="window.location.href='buyurtma.html?tur=Bolalar%20Xonasi&stil=Zamonaviy&rasm=Kids_room.jpg'">Bolalar xonasi</div>
+            <div class="vm-item" data-img="Office.jpg" onclick="window.location.href='buyurtma.html?tur=Ofis%20Jixozlari&stil=Zamonaviy&rasm=Office.jpg'">Ofis Jixozlari</div>
+            <div class="vm-item" data-img="Sofa.jpg" onclick="window.location.href='buyurtma.html?tur=Yumshoq%20Mebel&stil=Zamonaviy&rasm=Sofa.jpg'">Yumshoq Mebel</div>
+            <div class="vm-item" data-img="Hallway.jpg" onclick="window.location.href='buyurtma.html?tur=Dahliz%20Mebeli&stil=Zamonaviy&rasm=Hallway.jpg'">Dahliz Mebeli</div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+       TELEFON (MOBIL) UCHUN ASOSIY QISMLAR
+    ========================================================= -->
+    <section class="mobile-showcase">
+        <div class="m-showcase-item"><img src="Style_classic.jpg" class="m-showcase-img" alt="Klassika"><div class="m-showcase-overlay"></div><div class="m-showcase-content gs-up"><h2 class="m-title">Klassika</h2><p class="m-price">Premium Yog'och</p><button class="m-btn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Klassika&rasm=Style_classic.jpg'">Tanlash</button></div></div>
+        <div class="m-showcase-item"><img src="Style_modern.jpg" class="m-showcase-img" alt="Modern"><div class="m-showcase-overlay"></div><div class="m-showcase-content gs-up"><h2 class="m-title">Modern</h2><p class="m-price">Aqlli Tizim</p><button class="m-btn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Modern&rasm=Style_modern.jpg'">Tanlash</button></div></div>
+        <div class="m-showcase-item"><img src="Style_neoclassic.jpg" class="m-showcase-img" alt="Neoklassika"><div class="m-showcase-overlay"></div><div class="m-showcase-content gs-up"><h2 class="m-title">Neoklassika</h2><p class="m-price">Zarif va Soddalik</p><button class="m-btn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Neoklassika&rasm=Style_neoclassic.jpg'">Tanlash</button></div></div>
+        <div class="m-showcase-item"><img src="Style_loft.jpg" class="m-showcase-img" alt="Loft"><div class="m-showcase-overlay"></div><div class="m-showcase-content gs-up"><h2 class="m-title">Loft Dizayn</h2><p class="m-price">Sanoat Estetikasi</p><button class="m-btn" onclick="window.location.href='buyurtma.html?tur=Dizayn%20Uslubi&stil=Loft&rasm=Style_loft.jpg'">Tanlash</button></div></div>
+    </section>
+
+    <section class="mobile-catalog">
+        <h2 class="m-catalog-header gs-up">Katalog</h2>
+        <div class="m-card gs-scale" onclick="window.location.href='buyurtma.html?tur=Mehmonxona&stil=Zamonaviy&rasm=Living_room.jpg'"><img src="Living_room.jpg" alt="Mehmonxona"><div class="m-card-overlay"><h3>Mehmonxona</h3></div></div>
+        <div class="m-card gs-scale" onclick="window.location.href='buyurtma.html?tur=Bolalar%20Xonasi&stil=Zamonaviy&rasm=Kids_room.jpg'"><img src="Kids_room.jpg" alt="Bolalar Xonasi"><div class="m-card-overlay"><h3>Bolalar Xonasi</h3></div></div>
+        <div class="m-card gs-scale" onclick="window.location.href='buyurtma.html?tur=Ofis%20Jixozlari&stil=Zamonaviy&rasm=Office.jpg'"><img src="Office.jpg" alt="Ofis"><div class="m-card-overlay"><h3>Ofis Jixozlari</h3></div></div>
+        <div class="m-card gs-scale" onclick="window.location.href='buyurtma.html?tur=Yumshoq%20Mebel&stil=Zamonaviy&rasm=Sofa.jpg'"><img src="Sofa.jpg" alt="Yumshoq"><div class="m-card-overlay"><h3>Yumshoq Mebel</h3></div></div>
+    </section>
+
+    <footer>
+        <h2>Fiyu Mebel</h2>
+        <p>Aynan siz uchun buyurtma asosida.</p>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // JAVASCRIPT: KOMPYUTER (DESKTOP) UCHUN MANTIQ
+            if (window.innerWidth > 768) {
+                const vmItems = document.querySelectorAll('.vm-item');
+                const vmImg = document.getElementById('vm-img');
+                const follower = document.getElementById('follower');
+                let isHovering = false; 
+
+                function updateTracker(item) {
+                    const itemCenter = item.offsetTop + (item.offsetHeight / 2);
+                    const targetY = itemCenter - (follower.offsetHeight / 2);
+                    gsap.to(follower, { y: targetY, duration: 0.5, ease: "power3.out", overwrite: "auto" });
+                    
+                    if(!vmImg.src.includes(item.dataset.img)) {
+                        gsap.to(vmImg, { opacity: 0, duration: 0.15, onComplete: () => {
+                            vmImg.src = item.dataset.img;
+                            gsap.to(vmImg, { opacity: 1, duration: 0.15 });
+                        }});
+                    }
+                    vmItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                }
+
+                if(vmItems.length > 0) updateTracker(vmItems[0]);
+
+                const observer = new IntersectionObserver((entries) => {
+                    if(isHovering) return; 
+                    entries.forEach(entry => {
+                        if(entry.isIntersecting) updateTracker(entry.target);
+                    });
+                }, { rootMargin: "-49% 0px -50% 0px" });
+
+                vmItems.forEach(item => {
+                    observer.observe(item);
+                    item.addEventListener('mouseenter', () => { isHovering = true; updateTracker(item); });
+                    item.addEventListener('mouseleave', () => { isHovering = false; });
+                });
+            }
+
+            // JAVASCRIPT: TELEFON (MOBIL) UCHUN ANIMATSIYALAR
+            if (window.innerWidth <= 768) {
+                gsap.utils.toArray(".gs-up").forEach((el) => {
+                    gsap.from(el, {
+                        y: 40, opacity: 0, duration: 0.6, ease: "power2.out",
+                        scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none reverse" }
+                    });
+                });
+
+                gsap.utils.toArray(".gs-scale").forEach((el) => {
+                    gsap.from(el, {
+                        scale: 0.9, opacity: 0, duration: 0.5, ease: "back.out(1.2)",
+                        scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

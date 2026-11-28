@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+
+    <title>Fiyu Mebel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root { --bg-light: #ffffff; --bg-dark: #0a0a0c; --text-dark: #000000; --text-light: #ffffff; --accent: #ff2a5f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+        header { position: fixed; top: 0; width: 100%; padding: max(28px, env(safe-area-inset-top)) 5% 28px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; background: rgba(0, 0, 0, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .nav-links { display: flex; gap: 15px; }
+        .nav-links a { display: inline-block; text-decoration: none; color: #fff; font-weight: 600; font-size: 1.2rem; padding: 12px 28px; border-radius: 50px; transition: all 0.3s ease; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .nav-links a:hover { background-color: #fff; color: #000; transform: scale(1.05); text-shadow: none; }
+        .btn-primary { display: inline-block; background: #fff; color: #000; padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.1rem; transition: all 0.3s ease; will-change: transform; }
+        .btn-primary:hover { background: var(--accent); color: #fff; transform: scale(1.05); }
+
+        /* Oq chiziq chiqmasligi uchun background qop-qora (000) qilindi */
+        .hero-pin-wrapper { position: relative; background-color: #000; }
+        
+        /* 100vh va min-height orasidagi ziddiyat olib tashlandi */
+        .hero { position: relative; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 15vh; overflow: hidden; background-color: #000; }
+        
+        .hero-bg-split { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; z-index: 1; pointer-events: none; }
+        .video-panel { flex: 1; height: 100%; position: relative; overflow: hidden; border-right: 1px solid rgba(255,255,255,0.15); }
+        .video-panel:last-child { border-right: none; }
+        .video-panel video { width: 100%; height: 100%; object-fit: cover; }
+
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%); z-index: 2; pointer-events: none; }
+        
+        .header-text { text-align: center; position: relative; z-index: 3; padding: 0 5%; color: #fff; will-change: transform, opacity; }
+        .huge-title { font-size: clamp(3rem, 7vw, 6.5rem); font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; text-transform: uppercase; text-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        .hero-subtitle { font-size: clamp(1rem, 2vw, 1.2rem); color: #eee; max-width: 600px; margin: 15px auto 0; line-height: 1.5; font-weight: 400; font-style: italic; text-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+
+        .fog-transition-container { position: absolute; top: 100vh; left: 0; width: 100%; height: 200vh; z-index: 10; pointer-events: none; will-change: transform; }
+        .fog-wrapper { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; overflow: hidden; mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 15%, black 40%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 15%, black 40%); }
+        
+        /* Oq qatlamlar orasida chiziq qolmasligi uchun o'lchamlar to'g'rilandi */
+        .fog-fade { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, #ffffff 80%, #ffffff 100%); z-index: 12; }
+        .fog-layer { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; background-repeat: repeat-x; background-size: auto 100%; z-index: 11; will-change: transform; transform: translateZ(0); }
+        .fog-layer-1 { background-image: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog1.png'); animation: fogMove 40s linear infinite; opacity: 1; }
+        .fog-layer-2 { background-image: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog2.png'); animation: fogMove 25s linear infinite; opacity: 0.8; }
+        @keyframes fogMove { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+        
+        /* Yaxlit yopilishi uchun 98vh ga o'zgartirildi */
+        .solid-white-cover { position: absolute; top: 98vh; left: 0; width: 100%; height: 110vh; background-color: #ffffff; z-index: 12; }
+
+        .imzo-section { background-color: #ffffff; padding: 80px 5% 150px; display: flex; justify-content: center; align-items: center; position: relative; z-index: 20; }
+        .imzo-video-container { width: 100%; max-width: 800px; position: relative; }
+        .imzo-video-container video { width: 100%; display: block; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(100%) contrast(2) brightness(1.2); pointer-events: none; }
+
+        .dark-section { background-color: var(--bg-dark); color: var(--text-light); padding: 100px 5%; border-top-left-radius: 40px; border-top-right-radius: 40px; position: relative; z-index: 20; }
+        .dark-header { text-align: center; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; margin-bottom: 60px; letter-spacing: -1px; }
+        .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .bento-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 24px; transition: 0.4s; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); will-change: transform; }
+        .bento-card:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-10px); border-color: rgba(255, 255, 255, 0.2); }
+        .bento-card h3 { font-size: 1.5rem; margin-bottom: 15px; font-weight: 600; }
+        .bento-card p { color: #999; line-height: 1.6; }
+        .card-large { grid-column: span 2; }
+
+        .sticky-section { display: flex; position: relative; background-color: var(--bg-dark); color: var(--text-light); padding-top: 50px; }
+        .sticky-visual { width: 50%; height: 100vh; position: sticky; top: 0; display: flex; justify-content: center; align-items: center; padding: 40px; }
+        .sticky-visual img { width: 100%; height: 80%; object-fit: cover; border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,0.5); transition: opacity 0.5s ease; position: absolute; opacity: 0; will-change: opacity; }
+        .sticky-visual img.active { opacity: 1; }
+        .sticky-content { width: 50%; padding: 0 5%; }
+        .scroll-step { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-right: 10%; }
+        .step-card { padding: 0; background: transparent; }
+        .step-card h2 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 20px; line-height: 1.1; }
+        .step-card p { font-size: clamp(1rem, 3vw, 1.2rem); color: #999; line-height: 1.6; }
+
+        .parallax-section { height: 80vh; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .parallax-img { position: absolute; top: -20%; width: 100%; height: 140%; object-fit: cover; z-index: 1; filter: brightness(0.6); will-change: transform; }
+        .parallax-text { position: relative; z-index: 2; color: white; text-align: center; padding: 0 20px; }
+        .parallax-text h2 { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; text-transform: uppercase; letter-spacing: 2px; }
+
+        .h-catalog-section { position: relative; background-color: var(--bg-dark); }
+        .h-scroll-container { width: 100%; height: 100vh; overflow: hidden; display: flex; align-items: center; position: relative; z-index: 2; background-image: url('fon2.jpg'); background-size: cover; background-position: center; will-change: transform; transform: translateZ(0); }
+        .h-scroll-container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 1; }
+        .h-scroll-track { display: flex; align-items: center; height: 100vh; width: max-content; padding: 0 35vw; will-change: transform; transform: translateZ(0); position: relative; z-index: 2; }
+        
+        .h-item { width: 30vw; min-width: 320px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; margin-right: 25vw; cursor: pointer; will-change: transform; transition: transform 0.3s; }
+        .h-item:hover { transform: scale(1.02); }
+        .h-item:last-child { margin-right: 0; }
+        
+        .h-image-box { width: 100%; height: 55vh; position: relative; border-radius: 0px; padding: 25px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: translateZ(0); }
+        .h-image-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 0px; opacity: 1; filter: brightness(0.8); transition: filter 0.4s ease; }
+        .h-item:hover .h-image-box img { filter: brightness(1.1); }
+        .h-text-box { color: #fff; padding-left: 5px; }
+        .h-text-box h3 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .h-text-box p { font-size: 1rem; color: #aaa; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; font-weight: 500; }
+        .h-item:hover .h-text-box p { color: var(--accent); }
+
+        .assembly-section { position: relative; height: 100vh; min-height: 800px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: var(--bg-light); overflow: hidden; }
+        .assembly-header { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 40px; z-index: 30; text-align: center; color: var(--text-dark); }
+        .interactive-showcase { position: relative; width: 90%; max-width: 950px; height: 500px; display: flex; justify-content: center; align-items: center; z-index: 10; }
+        #assemble-video { width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
+        #assemble-btn { position: absolute; padding: 18px 45px; font-size: 1.15rem; font-weight: 600; color: #fff; background: var(--text-dark); border: none; border-radius: 50px; cursor: pointer; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: 0.3s; will-change: transform; -webkit-appearance: none; }
+        
+        .furniture-part { position: absolute; z-index: 5; box-shadow: 0 10px 20px rgba(0,0,0,0.08); will-change: transform; transform: translateZ(0); }
+        .part-1 { width: 160px; height: 320px; background: #fff; border: 1px solid #eee; border-radius: 8px; top: 18%; left: 3%; transform: perspective(500px) rotateY(15deg); }
+        .part-1::after { content: ''; position: absolute; width: 4px; height: 120px; background: #d4d4d4; right: 15px; top: 50%; transform: translateY(-50%); border-radius: 4px; }
+        .part-2 { width: 240px; height: 18px; background: #c29b76; border-radius: 2px; top: 3%; left: 50%; margin-left: -120px; transform: perspective(500px) rotateX(-20deg); }
+        .part-2::before { content: ''; position: absolute; width: 100%; height: 6px; background: rgba(0,0,0,0.15); bottom: 0; }
+        .part-3 { width: 280px; height: 90px; background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; bottom: 3%; left: 50%; margin-left: -140px; transform: perspective(500px) rotateX(20deg); }
+        .part-3::after { content: ''; position: absolute; height: 4px; width: 100px; background: #333; top: 15px; left: 50%; transform: translateX(-50%); border-radius: 4px; }
+        .part-4 { width: 140px; height: 180px; background: linear-gradient(135deg, #f0f0f0, #e6e6e6); border: 4px solid #fff; border-radius: 12px; top: 32%; right: 3%; transform: perspective(500px) rotateY(-15deg); }
+
+        footer { background: #000; color: #fff; padding: max(60px, env(safe-area-inset-bottom)) 5% 60px; text-align: center; border-top: 1px solid #111; }
+        footer h2 { font-size: 2rem; margin-bottom: 10px; }
+        footer p { font-size: 1rem; color: #666; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            header { padding: max(15px, env(safe-area-inset-top)) 5% 15px; background: rgba(0,0,0,0.8); }
+            .logo { font-size: 1.4rem; }
+            .btn-primary { padding: 12px 20px; font-size: 0.9rem; }
+            
+            .hero { padding-top: 25vh; justify-content: flex-start; }
+            .huge-title { font-size: 3.2rem; }
+            
+            .video-panel:nth-child(2), .video-panel:nth-child(3) { display: none; }
+            .video-panel { border-right: none; }
+            
+            .imzo-section { padding: 40px 5% 80px; }
+            .dark-section { padding: 60px 5%; border-radius: 30px 30px 0 0; }
+            .bento-card { padding: 30px 20px; }
+            .card-large { grid-column: span 1; }
+            
+            .sticky-section { flex-direction: column; padding-top: 0; }
+            .sticky-visual { position: sticky; top: 70px; height: 40vh; width: 100%; z-index: 1; padding: 0 5%; }
+            .sticky-visual img { border-radius: 20px; }
+            .sticky-content { width: 100%; padding: 0 5%; position: relative; z-index: 2; margin-top: -20vh; }
+            .scroll-step { height: 100vh; padding-right: 0; justify-content: flex-end; padding-bottom: 10vh; }
+            .step-card { background: rgba(15, 15, 20, 0.95); padding: 25px; border-radius: 24px; box-shadow: 0 -10px 30px rgba(0,0,0,0.3); border-bottom: none; }
+            
+            .parallax-section { height: 40vh; }
+            
+            .h-scroll-track { padding: 0 5vw; }
+            .h-item { width: 85vw; margin-right: 5vw; min-width: auto; }
+            .h-image-box { height: 45vh; padding: 10px; border-radius: 12px; } 
+            .h-image-box img { border-radius: 8px; }
+            
+            .assembly-section { min-height: 600px; padding-top: 60px;}
+            .interactive-showcase { height: 350px; }
+            #assemble-btn { padding: 16px 35px; font-size: 1rem; width: 80%; text-align: center; border-radius: 16px;}
+            
+            .part-1 { width: 90px; height: 200px; top: 15%; left: 0; }
+            .part-2 { width: 160px; height: 14px; top: 5%; left: 50%; margin-left: -80px; }
+            .part-3 { width: 180px; height: 60px; bottom: 5%; left: 50%; margin-left: -90px; }
+            .part-4 { width: 80px; height: 120px; top: 25%; right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Fiyu Mebel</div>
+        <div class="nav-links">
+            <a href="#">Oshxona</a>
+            <a href="#">Yotoqxona</a>
+            <a href="#">Garderob</a>
+        </div>
+        <a href="mahsulot.html" class="btn-primary">Buyurtma berish</a>
+    </header>
+
+    <div class="hero-pin-wrapper">
+        <section class="hero">
+            <div class="hero-bg-split">
+                <div class="video-panel"><video autoplay loop muted playsinline preload="auto" id="bg-vid-1"><source src="fon1.mp4" type="video/mp4"></video></div>
+                <div class="video-panel"><video autoplay loop muted playsinline preload="auto" id="bg-vid-2"><source src="fon1.mp4" type="video/mp4"></video></div>
+                <div class="video-panel"><video autoplay loop muted playsinline preload="auto" id="bg-vid-3"><source src="fon1.mp4" type="video/mp4"></video></div>
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="header-text">
+                <h1 class="huge-title">Mukammal<br>Oshxona</h1>
+                <p class="hero-subtitle">Har bir detal aniq ishlangan. O'z mebelingizni yarating.</p>
+            </div>
+            <div class="fog-transition-container">
+                <div class="fog-wrapper"><div class="fog-fade"></div><div class="fog-layer fog-layer-1"></div><div class="fog-layer fog-layer-2"></div></div>
+                <div class="solid-white-cover"></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="imzo-section">
+        <div class="imzo-video-container">
+            <video id="signature-video" src="imzoIlhom.mp4" muted playsinline preload="metadata" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback"></video>
+        </div>
+    </section>
+
+    <section class="dark-section">
+        <h2 class="dark-header gsap-fade-up">Sizning Qoidalaringiz.<br>Sizning Dizayn.</h2>
+        <div class="bento-grid">
+            <div class="bento-card card-large gsap-fade-up">
+                <h3>Aqlli Mexanizmlar</h3>
+                <p>Oshxonangizdagi har bir tortma va eshiklar silliq va shovqinsiz yopilishi uchun eng so'nggi avlod Yevropa mexanizmlari bilan jihozlangan.</p>
+            </div>
+            <div class="bento-card gsap-fade-up">
+                <h3>Premium Material</h3>
+                <p>Namlikka chidamli va tirnalmaydigan yuzalar. Ekologik toza materiallar.</p>
+            </div>
+            <div class="bento-card gsap-fade-up">
+                <h3>Ergonomika</h3>
+                <p>Har bir santimetr foydali maydon. Idish-tovoqlar uchun maxsus bo'limlar.</p>
+            </div>
+            <div class="bento-card card-large gsap-fade-up">
+                <h3>O'rnatma Texnikalar</h3>
+                <p>Duxovka, mikroto'lqinli pech va idish yuvish mashinalari uchun ideal o'lchamdagi uvalar.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sticky-section">
+        <div class="sticky-visual">
+            <img src="Kitchen_2.jpg" loading="lazy" class="sticky-img active" id="img-step-1" alt="Oshxona 2">
+            <img src="Kitchen_3.jpg" loading="lazy" class="sticky-img" id="img-step-2" alt="Oshxona 3">
+            <img src="Kitchen_7.jpg" loading="lazy" class="sticky-img" id="img-step-3" alt="Oshxona 7">
+        </div>
+        <div class="sticky-content">
+            <div class="scroll-step" data-target="img-step-1"><div class="step-card"><h2>O'ylangan Dizayn.</h2><p>Oshxonangizdagi har bir tortma va eshiklar silliq va shovqinsiz yopilishi uchun eng so'nggi avlod mexanizmlar bilan jihozlangan.</p></div></div>
+            <div class="scroll-step" data-target="img-step-2"><div class="step-card"><h2>Chidamli Yuzalar.</h2><p>Ekologik toza va uzoq muddat xizmat qiladigan, tirnalish va namlikka chidamli maxsus qoplamalar va toshlar.</p></div></div>
+            <div class="scroll-step" data-target="img-step-3"><div class="step-card"><h2>Aqlli Saqlash.</h2><p>Idish-tovoqlar, qoshiq va sanchqilar uchun maxsus ishlangan ichki ergonomik bo'limlar. Hamma narsa o'z joyida.</p></div></div>
+        </div>
+    </section>
+
+    <section class="parallax-section">
+        <img src="Kitchen_4.jpg" loading="lazy" class="parallax-img" alt="Keng Oshxona">
+        <div class="parallax-text"><h2>Chegarasiz<br>Sifat</h2></div>
+    </section>
+
+    <section class="h-catalog-section">
+        <div class="h-scroll-container">
+            <div class="h-scroll-track" id="h-track"></div>
+        </div>
+    </section>
+
+    <section class="assembly-section">
+        <h2 class="assembly-header gsap-fade-up">O'z Qo'lingiz Bilan Yig'ing</h2>
+        <div class="interactive-showcase" id="videoBox">
+            <video id="assemble-video" src="animation_kitchen.mp4" muted playsinline preload="metadata"></video>
+            <button id="assemble-btn">Yig'ish Animatsiyasi</button>
+        </div>
+        <div class="furniture-part part-1"></div><div class="furniture-part part-2"></div><div class="furniture-part part-3"></div><div class="furniture-part part-4"></div>
+    </section>
+
+    <footer>
+        <h2>Fiyu Mebel</h2>
+        <p>2026. Sizning mukammal tanlovingiz.</p>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const v2 = document.getElementById("bg-vid-2");
+            const v3 = document.getElementById("bg-vid-3");
+            if(v2) v2.addEventListener('loadedmetadata', function() { this.currentTime = 35; });
+            if(v3) v3.addEventListener('loadedmetadata', function() { this.currentTime = 75; });
+
+            const heroTl = gsap.timeline({ scrollTrigger: { trigger: ".hero-pin-wrapper", start: "top top", end: "+=200%", pin: true, scrub: 1 } });
+            heroTl.to(".fog-transition-container", { y: "-200vh", ease: "none" }, 0);
+            heroTl.to(".header-text", { y: "-10vh", opacity: 0, ease: "power2.in" }, 0);
+
+            const sigVideo = document.getElementById("signature-video");
+            if(sigVideo) { ScrollTrigger.create({ trigger: ".imzo-section", start: "top 65%", onEnter: () => { sigVideo.currentTime = 0; sigVideo.play(); }, onEnterBack: () => { sigVideo.currentTime = 0; sigVideo.play(); }}); }
+
+            gsap.utils.toArray(".gs-fade-up").forEach((el) => { gsap.from(el, { scrollTrigger: { trigger: el, start: "top 85%", once: true }, y: 40, opacity: 0, duration: 0.6, ease: "power2.out" }); });
+
+            const steps = document.querySelectorAll(".scroll-step");
+            steps.forEach(step => { ScrollTrigger.create({ trigger: step, start: "top 50%", end: "bottom 50%", onEnter: () => changeImage(step.dataset.target), onEnterBack: () => changeImage(step.dataset.target) }); });
+            function changeImage(targetId) {
+                document.querySelectorAll(".sticky-img").forEach(img => img.classList.remove("active"));
+                document.getElementById(targetId).classList.add("active");
+            }
+
+            gsap.to(".parallax-img", { y: "20%", ease: "none", scrollTrigger: { trigger: ".parallax-section", start: "top bottom", end: "bottom top", scrub: true } });
+
+            function loadStaticProducts() {
+                const products = [
+                    { title: "Oshxona Mebeli", imageUrl: "Kitchen.jpg" },
+                    { title: "Bolalar Xonasi", imageUrl: "Kids_room.jpg" },
+                    { title: "Mehmonxona", imageUrl: "Living_room.jpg" },
+                    { title: "Ofis Jihozlari", imageUrl: "Office.jpg" },
+                    { title: "Yumshoq Mebel", imageUrl: "Sofa.jpg" },
+                    { title: "Dahliz Mebeli",  imageUrl: "Hallway.jpg" }
+                ];
+                
+                const track = document.getElementById('h-track');
+                track.innerHTML = ''; 
+                
+                products.forEach(product => {
+                    const item = document.createElement('div');
+                    item.className = 'h-item';
+                    item.innerHTML = `
+                        <div class="h-image-box"><img src="${product.imageUrl}" loading="lazy" alt="${product.title}"></div>
+                        <div class="h-text-box"><h3>${product.title}</h3><p>Batafsil ko'rish <span>&#10230;</span></p></div>
+                    `;
+                    item.addEventListener('click', () => { window.location.href = "mahsulot.html"; });
+                    track.appendChild(item);
+                });
+
+                gsap.to(track, {
+                    x: () => -(track.scrollWidth - window.innerWidth), ease: "none",
+                    scrollTrigger: { trigger: ".h-scroll-container", start: "top top", end: () => "+=" + track.scrollWidth, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
+                });
+                ScrollTrigger.refresh(); 
+            }
+            loadStaticProducts();
+
+            gsap.to(".furniture-part", { y: 15, duration: 2.5, yoyo: true, repeat: -1, ease: "sine.inOut", stagger: 0.2 });
+            const btn = document.getElementById("assemble-btn");
+            const video = document.getElementById("assemble-video");
+            const box = document.getElementById("videoBox");
+            const parts = document.querySelectorAll(".furniture-part");
+
+            btn.addEventListener("click", () => {
+                gsap.to(btn, { scale: 0.8, opacity: 0, duration: 0.3, onComplete: () => btn.style.display = "none" });
+                gsap.killTweensOf(".furniture-part");
+                const boxRect = box.getBoundingClientRect();
+                const targetX = boxRect.left + (boxRect.width / 2);
+                const targetY = boxRect.top + (boxRect.height / 2);
+                
+                parts.forEach((part, index) => {
+                    const rect = part.getBoundingClientRect();
+                    gsap.to(part, {
+                        x: targetX - (rect.left + rect.width / 2), y: targetY - (rect.top + rect.height / 2),
+                        rotationX: 0, rotationY: 0, opacity: 0, filter: "blur(10px)", duration: 1.4, ease: "power4.inOut", delay: index * 0.1,
+                        onComplete: () => {
+                            gsap.set(part, { filter: "blur(0px)" });
+                            if (index === parts.length - 1) {
+                                gsap.to(video, { opacity: 1, duration: 0.6, ease: "power2.out" });
+                                video.play(); 
+                            }
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

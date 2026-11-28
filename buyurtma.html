@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanlovni Tasdiqlash</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        :root { --bg-dark: #0a0a0c; --accent: #ff2a5f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-dark); color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+        header { position: fixed; top: 0; width: 100%; padding: 28px 5%; display: flex; justify-content: space-between; align-items: center; z-index: 1000; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; }
+        .back-btn { padding: 10px 25px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; color: #fff; text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .back-btn:hover { background: #fff; color: #000; }
+
+        .order-section { flex: 1; display: flex; justify-content: center; align-items: center; padding: 120px 5% 50px; position: relative; }
+        .bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255,42,95,0.1) 0%, rgba(0,0,0,0) 70%); z-index: 0; pointer-events: none; }
+
+        .order-card { display: flex; width: 100%; max-width: 1000px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 2; opacity: 0; transform: translateY(30px); }
+
+        .card-left { width: 50%; position: relative; }
+        .card-left img { width: 100%; height: 100%; object-fit: cover; min-height: 500px; }
+        .card-left::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0) 50%, rgba(10,10,12,1) 100%); }
+
+        .card-right { width: 50%; padding: 60px 50px; display: flex; flex-direction: column; justify-content: center; }
+        .subtitle { font-size: 1rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .title { font-size: clamp(2rem, 3vw, 3rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        .desc { font-size: 1.1rem; color: #aaa; line-height: 1.6; margin-bottom: 40px; }
+        
+        .info-box { background: rgba(0,0,0,0.5); padding: 20px; border-radius: 12px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.05); }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-label { color: #777; font-size: 0.95rem; }
+        .info-value { color: #fff; font-weight: 600; font-size: 1rem; }
+
+        .action-btns { display: flex; flex-direction: column; gap: 15px; }
+        .btn { width: 100%; padding: 18px 20px; border-radius: 16px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; text-decoration: none; border: none; min-height: 56px; }
+        .btn-tg { background: #fff; color: #000; }
+        .btn-tg:hover { background: var(--accent); color: #fff; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255,42,95,0.3); }
+        .btn-copy { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-copy:hover { background: rgba(255,255,255,0.1); }
+
+        /* TELEFON MOSLASHUVI (YAXSHILANGAN BOTTOM SHEET EFEKTI) */
+        @media (max-width: 768px) {
+            header { padding: 15px 5%; background: transparent; border-bottom: none; }
+            .logo { font-size: 1.4rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+            .back-btn { padding: 10px 20px; font-size: 0.85rem; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); border: none; }
+            
+            .order-section { padding: 0; align-items: flex-end; } /* Kartani pastga tushirish */
+            .order-card { flex-direction: column; max-width: 100%; border: none; border-radius: 0; background: transparent; box-shadow: none; }
+            
+            .card-left { width: 100%; height: 45vh; position: fixed; top: 0; left: 0; z-index: 1; }
+            .card-left img { min-height: auto; }
+            .card-left::after { background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(10,10,12,1) 100%); }
+            
+            /* Premium telefonga xos chiquvchi oyna */
+            .card-right { 
+                width: 100%; padding: 40px 25px 50px; position: relative; z-index: 3; 
+                margin-top: 40vh; /* Rasm tagidan boshlanadi */
+                background: rgba(15, 15, 18, 0.95); 
+                backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+                border-radius: 30px 30px 0 0; 
+                box-shadow: 0 -15px 40px rgba(0,0,0,0.5); 
+                border-top: 1px solid rgba(255,255,255,0.1);
+            }
+            .title { font-size: 2.2rem; }
+            .desc { font-size: 1rem; margin-bottom: 30px; }
+        }
+
+        .toast { position: fixed; bottom: -60px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; padding: 12px 25px; border-radius: 50px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 2000; }
+        .toast.show { bottom: 40px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Fiyu Mebel</div>
+        <a href="mahsulot.html" class="back-btn">Ortga qaytish</a>
+    </header>
+
+    <section class="order-section">
+        <div class="bg-glow"></div>
+        <div class="order-card" id="main-card">
+            <div class="card-left"><img src="Kitchen.jpg" id="sel-img" alt="Tanlangan Mebel"></div>
+            <div class="card-right">
+                <div class="subtitle">Sizning tanlovingiz</div>
+                <h1 class="title" id="sel-title">Mebel Dizayni</h1>
+                <p class="desc">Ajoyib tanlov! Ushbu dizayn asosida xonadoningiz o'lchamlariga moslab eng yuqori sifatli materiallardan yasab beramiz.</p>
+                
+                <div class="info-box">
+                    <div class="info-row"><span class="info-label">Kategoriya / Uslub:</span><span class="info-value" id="sel-category">Batafsil</span></div>
+                    <div class="info-row"><span class="info-label">Muddati:</span><span class="info-value">O'lchamga qarab</span></div>
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-tg" id="btn-telegram">Ustaga xabar yuborish</button>
+                    <button class="btn btn-copy" id="btn-copy">Linkni nusxalash</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="toast" id="toastMsg">Link xotiraga nusxalandi!</div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            gsap.to("#main-card", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.2 });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryParam = urlParams.get('tur') || 'Maxsus Buyurtma';
+            const styleParam = urlParams.get('stil') || 'Zamonaviy Dizayn';
+            const imgParam = urlParams.get('rasm') || 'Living_room.jpg';
+
+            document.getElementById('sel-title').innerText = categoryParam;
+            document.getElementById('sel-category').innerText = styleParam;
+            document.getElementById('sel-img').src = imgParam;
+
+            // IP MANZILINGIZ HAM QOLDIRILDI
+            const ipAddress = "192.168.0.133";
+            const port = "5500";
+            const basePath = `http://${ipAddress}:${port}${window.location.pathname}`;
+            
+            const safeUrl = new URL(basePath);
+            safeUrl.searchParams.set('tur', categoryParam);
+            safeUrl.searchParams.set('stil', styleParam);
+            safeUrl.searchParams.set('rasm', imgParam);
+            const currentLink = safeUrl.toString();
+
+            document.getElementById('btn-telegram').addEventListener('click', () => {
+                const username = "fiyumebel";
+                const text = `Salom! Men saytdan ushbu mebelni tanladim:\n\n📌 Kategoriya: ${categoryParam}\n🎨 Uslub: ${styleParam}\n\nTo'liq ma'lumot va rasm bu yerda:\n${currentLink}`;
+                const tgLink = `https://t.me/${username}?text=${encodeURIComponent(text)}`;
+                window.open(tgLink, '_blank');
+            });
+
+            document.getElementById('btn-copy').addEventListener('click', () => {
+                navigator.clipboard.writeText(currentLink).then(() => {
+                    const toast = document.getElementById('toastMsg');
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 3000); 
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
